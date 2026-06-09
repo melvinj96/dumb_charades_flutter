@@ -1,35 +1,91 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import 'app/router.dart';
+import 'app/theme.dart';
+import 'services/ad_service.dart';
+import 'services/analytics_service.dart';
+import 'services/audio_setup.dart';
 import 'services/movie_service.dart';
-import 'screens/splash_screen.dart';
-import 'screens/home_screen.dart';
-import 'screens/setup_screen.dart';
-import 'screens/movie_screen.dart';
-import 'screens/settings_screen.dart';
-import 'screens/howto_screen.dart';
+import 'services/music_service.dart';
+import 'services/premium_service.dart';
+import 'services/settings_service.dart';
+import 'services/sfx_service.dart';
 
-
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await MovieService.loadMovies(); // preload movie data
-  runApp(DesiCharadesApp());
+
+  // Use bundled Bangers font only — no runtime font downloads.
+  GoogleFonts.config.allowRuntimeFetching = false;
+
+  await Future.wait([
+    SettingsService.init(),
+    AudioSetup.configureGlobal(),
+    SfxService.init(),
+    MusicService.init(),
+    MovieService.loadMovies(),
+  ]);
+
+  AnalyticsService.instance.startSession();
+  runApp(const DumbCharadesApp());
+
+  // Monetization SDKs can initialize after the first frame.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    _initMonetization();
+  });
 }
 
-class DesiCharadesApp extends StatelessWidget {
+Future<void> _initMonetization() async {
+  await PremiumService.instance.initialize();
+  await AdService.instance.initialize();
+}
+
+class DumbCharadesApp extends StatefulWidget {
+  const DumbCharadesApp({super.key});
+
+  @override
+  State<DumbCharadesApp> createState() => _DumbCharadesAppState();
+}
+
+class _DumbCharadesAppState extends State<DumbCharadesApp>
+    with WidgetsBindingObserver {
+  late final GoRouter _router = createRouter();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _router.routerDelegate.addListener(_onRouteChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      MusicService.playIfAllowed();
+    });
+  }
+
+  @override
+  void dispose() {
+    _router.routerDelegate.removeListener(_onRouteChanged);
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  void _onRouteChanged() {
+    MusicService.playIfAllowed();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final inForeground = state == AppLifecycleState.resumed;
+    MusicService.onAppLifecycleChanged(inForeground);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Movie Charades',
+    return MaterialApp.router(
+      title: 'Dum Dum Charades',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        primarySwatch: Colors.deepPurple,
-      ),
-      initialRoute: '/',
-      routes: {
-        '/': (context) => SplashScreen(),
-        '/home': (context) => HomeScreen(),
-        '/setup': (context) => SetupScreen(),
-        '/movie': (context) => MovieScreen(),
-      },
+      theme: AppTheme.build(),
+      routerConfig: _router,
     );
   }
 }

@@ -1,0 +1,41 @@
+{
+  "identifier" : "B1A2C3D4-0001-4E5F-9A0B-1C2D3E4F5A60",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "1.99",
+      "familyShareable" : false,
+      "internalID" : "B1A2C3D4-0002-4E5F-9A0B-1C2D3E4F5A61",
+      "localizations" : [
+        {
+          "description" : "Removes all banner and full-screen ads. One-time purchase.",
+          "displayName" : "Ad-Free Unlock",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "premium_ad_free",
+      "referenceName" : "Premium Ad-Free",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "0",
+    "_developerTeamID" : "",
+    "_failTransactionsEnabled" : false,
+    "_lastSynchronizedDate" : 0,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

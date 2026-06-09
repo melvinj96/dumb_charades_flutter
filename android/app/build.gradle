@@ -22,8 +22,19 @@ if (flutterVersionName == null) {
     flutterVersionName = '1.0'
 }
 
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+def admobAppId = localProperties.getProperty('admob.app.id')
+if (admobAppId == null) {
+    admobAppId = 'ca-app-pub-3940256099942544~3347511713'
+}
+
 android {
-    namespace "com.example.dumb_charades"
+    namespace "com.enjoygames.dumdumcharades"
     compileSdkVersion 35
 
     sourceSets {
@@ -35,19 +46,30 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId "com.example.dumb_charades"
-        minSdkVersion 21
+        applicationId "com.enjoygames.dumdumcharades"
+        minSdkVersion 23
         targetSdkVersion 35
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
+        manifestPlaceholders += [admobAppId: admobAppId]
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+                storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
+                storePassword keystoreProperties['storePassword']
+            }
+        }
     }
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig signingConfigs.debug
+            signingConfig keystorePropertiesFile.exists()
+                ? signingConfigs.release
+                : signingConfigs.debug
         }
     }
 
@@ -64,5 +86,3 @@ android {
 flutter {
     source '../..'
 }
-
-
